@@ -9,9 +9,9 @@ The Docker image runs the same Node.js server as the source deployment and bundl
 | Registry | Pull |
 |---|---|
 | Aliyun ACR | `docker pull registry.cn-guangzhou.aliyuncs.com/myskyts/flexvault:latest` |
-| Aliyun ACR (pinned) | `docker pull registry.cn-guangzhou.aliyuncs.com/myskyts/flexvault:1.8.2.2` |
+| Aliyun ACR (pinned) | `docker pull registry.cn-guangzhou.aliyuncs.com/myskyts/flexvault:1.8.2.6` |
 | GHCR | `docker pull ghcr.io/lj5645/flexvault:latest` |
-| GHCR (pinned) | `docker pull ghcr.io/lj5645/flexvault:1.8.2.2` |
+| GHCR (pinned) | `docker pull ghcr.io/lj5645/flexvault:1.8.2.6` |
 
 Both registries are published by the same workflow (`.github/workflows/docker.yml`). Its `target` input accepts `both` (default), `aliyun`, or `ghcr`; the default publishes the same multi-arch image to both registries in one run. There is no separate GHCR workflow. Tags follow `X.Y.Z.N`; see [Build and Release](Build-and-Release). `latest` tracks the newest release.
 
@@ -38,7 +38,9 @@ Only enable `TRUST_PROXY=1` when a proxy you control overwrites the forwarding h
 
 ### Native HTTPS
 
-Mount the certificate directory read-only and point the server at the PEM files:
+Native TLS is off by default; the container serves HTTP unless both `TLS_CERT_PATH` and `TLS_KEY_PATH` are set.
+
+Mount the certificate directory read-only and pass the paths **as they appear inside the container**:
 
 ```bash
 docker run -d \
@@ -53,7 +55,18 @@ docker run -d \
   registry.cn-guangzhou.aliyuncs.com/myskyts/flexvault:latest
 ```
 
-Open `https://abc.com:3000`. The container runs as UID/GID 1000, so the certificate and key must be readable by that user; Let's Encrypt's `privkey.pem` is usually root-only, so copy it to a protected directory readable by the container or adjust ownership. Native TLS uses TLS 1.2+ and supports encrypted keys through `TLS_KEY_PASSPHRASE`. Renewing certificates requires a container restart. The image health check probes HTTPS when both TLS paths are set, and HTTP otherwise.
+Open `https://abc.com:3000`.
+
+- The container runs as UID/GID 1000, so the certificate and key must be readable by that user. Let's Encrypt's `privkey.pem` is usually root-only; copy it to a protected directory readable by 1000 or adjust ownership. `chmod 600` (or `640`) is enough; never use `777`.
+- Add `TLS_KEY_PASSPHRASE` only when the private key is encrypted.
+- If the host path does not exist, Docker creates an empty directory at `/certs`; the server then exits with `file not found`.
+- Native TLS uses TLS 1.2+, adds HSTS to HTTPS responses, and switches WebSocket notifications to `wss`.
+- Certificates are read at startup; restart the container after renewal.
+- Any invalid, mismatched, unreadable, or missing file makes the container exit with code 1. It does not fall back to HTTP, and the health check stays unhealthy. Read the bilingual message with `docker logs flexvault`.
+
+In Compose, add the two environment variables and the read-only volume to the service; the paths are container paths. The image health check probes HTTPS when both TLS paths are set and HTTP otherwise.
+
+See [Configuration](Configuration#native-https-startup-errors) for the full startup error table.
 
 ### Docker Compose
 
@@ -97,6 +110,8 @@ mkdir -p ./data && chown -R 1000:1000 ./data
 
 Named volumes are initialized with the correct ownership automatically.
 
+If you enable native TLS in Compose, also switch the health check to HTTPS or copy the conditional used by the repository's `docker-compose.selfhosted.yml`; an HTTP probe against a TLS-only container always fails.
+
 ### Environment variables
 
 Only `JWT_SECRET` is required. Common additions:
@@ -106,6 +121,9 @@ Only `JWT_SECRET` is required. Common additions:
 | `PORT` | Listen port inside the container (default `3000`) |
 | `TRUST_PROXY` | Trust proxy headers; only behind a controlled proxy |
 | `MAX_UPLOAD_BYTES` | Upload cap (default 100 MB); align the proxy limit |
+| `TLS_CERT_PATH` | PEM full-chain certificate for native HTTPS; requires `TLS_KEY_PATH` |
+| `TLS_KEY_PATH` | PEM private key for native HTTPS |
+| `TLS_KEY_PASSPHRASE` | Passphrase for an encrypted private key |
 | `WEBAUTHN_RP_ID` | Public hostname for passkeys |
 | `WEBAUTHN_ALLOWED_ORIGINS` | Allowed origins for official-client WebAuthn |
 | `HIDE_WEB_VAULT` | `1` serves the API only |
@@ -166,9 +184,9 @@ Docker 镜像运行的是与源码部署相同的 Node.js 服务，并在 `/app/
 | 仓库 | 拉取 |
 |---|---|
 | 阿里云 ACR | `docker pull registry.cn-guangzhou.aliyuncs.com/myskyts/flexvault:latest` |
-| 阿里云 ACR（固定版本） | `docker pull registry.cn-guangzhou.aliyuncs.com/myskyts/flexvault:1.8.2.2` |
+| 阿里云 ACR（固定版本） | `docker pull registry.cn-guangzhou.aliyuncs.com/myskyts/flexvault:1.8.2.6` |
 | GHCR | `docker pull ghcr.io/lj5645/flexvault:latest` |
-| GHCR（固定版本） | `docker pull ghcr.io/lj5645/flexvault:1.8.2.2` |
+| GHCR（固定版本） | `docker pull ghcr.io/lj5645/flexvault:1.8.2.6` |
 
 两个仓库由同一个工作流（`.github/workflows/docker.yml`）发布。`target` 可选 `both`（默认）、`aliyun` 或 `ghcr`；默认的 `both` 会在一次运行中把同一份多架构镜像推送到两个仓库，不存在单独的 GHCR 工作流。标签遵循 `X.Y.Z.N`，见[构建与发布](Build-and-Release)。`latest` 指向最新发布。
 
@@ -195,7 +213,9 @@ docker run -d \
 
 ### 原生 HTTPS
 
-把证书目录以只读方式挂载，并把服务端指向 PEM 文件：
+原生 TLS 默认关闭；只有同时设置 `TLS_CERT_PATH` 与 `TLS_KEY_PATH` 时，容器才使用 HTTPS。
+
+把证书目录以只读方式挂载，并把路径写成**容器内路径**：
 
 ```bash
 docker run -d \
@@ -210,7 +230,18 @@ docker run -d \
   registry.cn-guangzhou.aliyuncs.com/myskyts/flexvault:latest
 ```
 
-访问 `https://abc.com:3000`。容器以 UID/GID 1000 运行，证书和私钥必须对该用户可读；Let's Encrypt 的 `privkey.pem` 通常是 root 专属，需要复制到容器可读的受保护目录或调整属主。原生 TLS 使用 TLS 1.2+，并支持通过 `TLS_KEY_PASSPHRASE` 提供加密私钥。证书续期后需要重启容器。镜像健康检查会在两个 TLS 路径都设置时探测 HTTPS，否则直接探测 HTTP。
+访问 `https://abc.com:3000`。
+
+- 容器以 UID/GID 1000 运行，证书和私钥必须对该用户可读。Let's Encrypt 的 `privkey.pem` 通常是 root 专属，需要复制到该用户可读的受保护目录或调整属主；权限用 `600` 或 `640` 即可，不要使用 `777`。
+- 只有私钥已加密时才需要设置 `TLS_KEY_PASSPHRASE`。
+- 如果宿主机路径不存在，Docker 会在 `/certs` 创建一个空目录，服务会以 `file not found` 退出。
+- 原生 TLS 使用 TLS 1.2+，HTTPS 响应带 HSTS，WebSocket 通知自动切换为 `wss`。
+- 证书在启动时读取；续期后需要重启容器。
+- 文件非法、不匹配、无权限或缺失时，容器会以退出码 1 结束，不会回退到 HTTP，健康检查会保持不健康。使用 `docker logs flexvault` 查看中英双语提示。
+
+Compose 部署时，在服务中加上这两个环境变量和只读挂载即可，路径仍然是容器内路径。镜像健康检查会在两个 TLS 路径都设置时探测 HTTPS，否则直接探测 HTTP。
+
+完整启动错误对照表见[配置](Configuration#native-https-startup-errors)。
 
 ### Docker Compose
 
@@ -254,6 +285,8 @@ mkdir -p ./data && chown -R 1000:1000 ./data
 
 命名卷会自动初始化正确属主。
 
+如果在 Compose 中启用原生 TLS，请同时把健康检查改为 HTTPS，或直接复制仓库 `docker-compose.selfhosted.yml` 中的条件判断；对只提供 TLS 的容器发 HTTP 探测会一直失败。
+
 ### 环境变量
 
 必填项只有 `JWT_SECRET`。常用项：
@@ -263,6 +296,9 @@ mkdir -p ./data && chown -R 1000:1000 ./data
 | `PORT` | 容器内监听端口（默认 `3000`） |
 | `TRUST_PROXY` | 信任代理头，仅在受控代理后启用 |
 | `MAX_UPLOAD_BYTES` | 上传上限（默认 100 MB），需与代理上限一致 |
+| `TLS_CERT_PATH` | 原生 HTTPS 的 PEM 完整证书链；需与 `TLS_KEY_PATH` 同时设置 |
+| `TLS_KEY_PATH` | 原生 HTTPS 的 PEM 私钥 |
+| `TLS_KEY_PASSPHRASE` | 加密私钥的口令 |
 | `WEBAUTHN_RP_ID` | 通行密钥使用的公网域名 |
 | `WEBAUTHN_ALLOWED_ORIGINS` | 官方客户端 WebAuthn 允许的来源 |
 | `HIDE_WEB_VAULT` | 设为 `1` 仅提供 API |

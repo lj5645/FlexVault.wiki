@@ -12,6 +12,21 @@ Set a longer secret. Generate one with `openssl rand -hex 32`.
 
 You copied `.env.selfhosted.example` without editing it. Replace the placeholder with a unique value and restart.
 
+### Native HTTPS fails to start
+
+Native TLS is opt-in: it starts only when both `TLS_CERT_PATH` and `TLS_KEY_PATH` are set. Any setup problem stops the process with exit code 1; there is no fallback to HTTP.
+
+| Message contains | Meaning | Fix |
+|---|---|---|
+| `must be set together` | Only one of the two paths is set | Set both, or clear both to keep HTTP |
+| `file not found` / `找不到` | The path is missing in the runtime environment | Fix the path; in Docker use the container path and mount the directory |
+| `permission denied` / `没有权限` | The service user cannot read the file | `chmod 600` or `640`, correct owner; Docker runs as UID/GID 1000 |
+| `invalid PEM` / `不是有效的 PEM` | Not PEM, truncated, or DER/PFX | Export a PEM full chain |
+| `key values mismatch` / `证书与私钥不匹配` | The files come from different pairs | Use the matching `fullchain.pem` and `privkey.pem` |
+| `bad decrypt` / `私钥口令` | Encrypted key with a missing or wrong `TLS_KEY_PASSPHRASE` | Set the correct passphrase, or remove it for an unencrypted key |
+
+Where to read the message: the terminal, `journalctl -u <service> -e`, `pm2 logs`, or `docker logs flexvault`. The full reference with causes and fixes is in [Configuration](Configuration#native-https-startup-errors).
+
 ### The Web Vault is blank or registration fails with a cryptography error
 
 Browsers only expose `crypto.subtle` in a secure context. Use `https://` or `http://localhost`. Accessing the server by LAN IP over plain HTTP will not work.
@@ -93,6 +108,21 @@ Stop the service, back up `data/`, pull the new image or rebuild, start it again
 **`JWT_SECRET is still set to the documented placeholder`**
 
 复制 `.env.selfhosted.example` 后没有修改占位值。请替换为唯一密钥并重启。
+
+### 原生 HTTPS 无法启动
+
+原生 TLS 是手动开启的功能：只有同时设置 `TLS_CERT_PATH` 与 `TLS_KEY_PATH` 才启用。任何配置问题都会让进程以退出码 1 结束，不会回退到 HTTP。
+
+| 提示包含 | 含义 | 处理 |
+|---|---|---|
+| `must be set together` | 只设置了两个路径中的一个 | 同时设置两个变量，或都留空使用 HTTP |
+| `file not found` / `找不到` | 运行环境中不存在该路径 | 修正路径；Docker 中使用容器内路径并挂载目录 |
+| `permission denied` / `没有权限` | 运行服务的用户无法读取文件 | `chmod 600` 或 `640` 并修正属主；Docker 以 UID/GID 1000 运行 |
+| `invalid PEM` / `不是有效的 PEM` | 不是 PEM、内容截断，或为 DER/PFX | 导出 PEM 完整证书链 |
+| `key values mismatch` / `证书与私钥不匹配` | 两个文件来自不同密钥对 | 使用配套的 `fullchain.pem` 与 `privkey.pem` |
+| `bad decrypt` / `私钥口令` | 私钥已加密，`TLS_KEY_PASSPHRASE` 缺失或错误 | 设置正确口令；未加密私钥请删除该变量 |
+
+查看位置：前台终端、`journalctl -u <服务名> -e`、`pm2 logs`、`docker logs flexvault`。完整的原因与处理对照表见[配置](Configuration#native-https-startup-errors)。
 
 ### Web Vault 空白，或注册时报加密相关错误
 

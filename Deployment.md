@@ -13,8 +13,8 @@ FlexVault supports three deployment modes. They run the same server code but sto
 ### Shared requirements
 
 - A unique `JWT_SECRET` of at least 32 characters. The server rejects documented placeholder values and secrets shorter than 32 characters on startup.
-- HTTPS for the Web Vault. Browsers only expose `crypto.subtle`, which the vault needs for client-side encryption, in a secure context (`https://` or `localhost`).
-- A reverse proxy if you expose the Node.js/Docker HTTP port to other machines. See [Reverse Proxy and HTTPS](Reverse-Proxy-and-HTTPS).
+- HTTPS for the Web Vault. Browsers only expose `crypto.subtle`, which the vault needs for client-side encryption, in a secure context (`https://` or `localhost`). FlexVault can terminate TLS itself with `TLS_CERT_PATH` / `TLS_KEY_PATH` (disabled by default), or you can use a reverse proxy. See [Configuration](Configuration#native-https) and [Reverse Proxy and HTTPS](Reverse-Proxy-and-HTTPS).
+- A reverse proxy if you expose the Node.js/Docker HTTP port to other machines and do not enable native TLS. See [Reverse Proxy and HTTPS](Reverse-Proxy-and-HTTPS).
 - Regular backups. For self-hosted modes, back up the `data/` directory; on Workers, back up the D1 database and R2/KV data.
 
 ### Choosing a mode
@@ -52,8 +52,8 @@ FlexVault 支持三种部署方式。它们运行同一套服务端代码，但�
 ### 共同要求
 
 - 唯一的 `JWT_SECRET`，至少 32 个字符。服务启动时会拒绝文档占位值和短于 32 个字符的密钥。
-- Web Vault 必须通过 HTTPS 访问。浏览器只在安全上下文（`https://` 或 `localhost`）中提供密码库客户端加密所需的 `crypto.subtle`。
-- 如果把 Node.js/Docker 的 HTTP 端口暴露给其他机器，需要反向代理。参见[反向代理与 HTTPS](Reverse-Proxy-and-HTTPS)。
+- Web Vault 必须通过 HTTPS 访问。浏览器只在安全上下文（`https://` 或 `localhost`）中提供密码库客户端加密所需的 `crypto.subtle`。FlexVault 可以用 `TLS_CERT_PATH` / `TLS_KEY_PATH` 自行终止 TLS（默认关闭），也可以使用反向代理。参见[配置](Configuration#native-https)和[反向代理与 HTTPS](Reverse-Proxy-and-HTTPS)。
+- 如果未启用原生 TLS，又把 Node.js/Docker 的 HTTP 端口暴露给其他机器，需要反向代理。参见[反向代理与 HTTPS](Reverse-Proxy-and-HTTPS)。
 - 定期备份。自托管模式备份 `data/` 目录；Workers 模式备份 D1 数据库和 R2/KV 数据。
 
 ### 如何选择

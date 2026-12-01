@@ -73,16 +73,37 @@ On Windows, use NSSM or Task Scheduler. `pm2` works on both platforms. Make sure
 
 ### HTTPS
 
-You can terminate TLS inside FlexVault or at a reverse proxy.
+You can terminate TLS inside FlexVault or at a reverse proxy. Native TLS is **off by default**: the server stays on HTTP unless both `TLS_CERT_PATH` and `TLS_KEY_PATH` are set.
 
 **Native TLS (no proxy):**
+
+1. Place `fullchain.pem` and `privkey.pem` in a directory the service user can read, for example `/etc/flexvault/`.
+2. Restrict the private key: `chmod 600 /etc/flexvault/privkey.pem` (or `640` with a dedicated group). Never use `777`.
+3. Add both paths to `.env` (or the service environment):
 
 ```ini
 TLS_CERT_PATH=/etc/flexvault/fullchain.pem
 TLS_KEY_PATH=/etc/flexvault/privkey.pem
+# TLS_KEY_PASSPHRASE=...   # only for an encrypted private key
 ```
 
-Start the server and open `https://your-domain:3000`. The certificate file must contain the full chain, and the private key must be readable by the service user. Certificates are loaded at startup; renew and restart to apply them. See [Configuration](Configuration).
+4. Start the server. A successful start prints:
+
+```text
+[self-hosted] Native TLS enabled. Renew certificates and restart the process to apply them.
+NodeWarden self-hosted server running at https://0.0.0.0:3000
+```
+
+5. Open `https://your-domain:3000`. For passkeys set `WEBAUTHN_RP_ID=your-domain` (no scheme or port) and `WEBAUTHN_ALLOWED_ORIGINS=https://your-domain:3000`.
+
+Certificates are loaded at startup; renew and restart to apply them. If a file is missing, unreadable, not PEM, does not match the key, or the passphrase is wrong, the server prints a bilingual explanation and exits with code 1. It never falls back to HTTP. The full message reference is in [Configuration](Configuration#native-https-startup-errors).
+
+**Where to read startup errors:**
+
+- Foreground terminal: printed directly.
+- systemd: `journalctl -u flexvault -e` (use your unit name).
+- pm2: `pm2 logs flexvault`.
+- Windows: run `start-selfhosted.bat` from cmd or PowerShell, or redirect output with `start-selfhosted.bat > startup.log 2>&1`. Double-clicking the file closes the window when the process exits, so the error may disappear.
 
 **Reverse proxy:** put nginx, Caddy, or another TLS-terminating proxy in front and set `TRUST_PROXY=1` only when that proxy overwrites `X-Forwarded-*` and `X-Real-IP`. See [Reverse Proxy and HTTPS](Reverse-Proxy-and-HTTPS).
 
@@ -99,6 +120,7 @@ Database schema changes run automatically at startup.
 ### Troubleshooting
 
 - The server exits with a `JWT_SECRET` error: the secret is missing, shorter than 32 characters, or still the documented placeholder.
+- The server exits with a TLS error: a TLS path is missing, unreadable, not PEM, does not match the other file, or the passphrase is wrong. See [Configuration](Configuration#native-https-startup-errors).
 - The Web Vault is blank or registration fails: access it over HTTPS or `localhost`, not a LAN IP over plain HTTP.
 - See [FAQ](FAQ) for more.
 
@@ -177,16 +199,37 @@ Windows 可使用 NSSM 或任务计划程序；`pm2` 两个平台都适用。请
 
 ### HTTPS
 
-可以在 FlexVault 内部终止 TLS，也可以交给反向代理。
+可以在 FlexVault 内部终止 TLS，也可以交给反向代理。原生 TLS **默认关闭**：只有同时设置 `TLS_CERT_PATH` 与 `TLS_KEY_PATH` 时，服务才使用 HTTPS。
 
 **原生 TLS（无需代理）：**
+
+1. 把 `fullchain.pem` 和 `privkey.pem` 放到服务用户可读的目录，例如 `/etc/flexvault/`。
+2. 限制私钥权限：`chmod 600 /etc/flexvault/privkey.pem`（需要同组读取时用 `640`），不要使用 `777`。
+3. 在 `.env`（或服务环境）中同时设置两个路径：
 
 ```ini
 TLS_CERT_PATH=/etc/flexvault/fullchain.pem
 TLS_KEY_PATH=/etc/flexvault/privkey.pem
+# TLS_KEY_PASSPHRASE=...   # 仅加密私钥需要
 ```
 
-启动后访问 `https://你的域名:3000`。证书文件必须包含完整证书链，私钥需对服务用户可读。证书在启动时加载，续期后重启生效。参见[配置](Configuration)。
+4. 启动服务。成功启动会输出：
+
+```text
+[self-hosted] Native TLS enabled. Renew certificates and restart the process to apply them.
+NodeWarden self-hosted server running at https://0.0.0.0:3000
+```
+
+5. 打开 `https://你的域名:3000`。使用通行密钥时设置 `WEBAUTHN_RP_ID=你的域名`（不含协议和端口）和 `WEBAUTHN_ALLOWED_ORIGINS=https://你的域名:3000`。
+
+证书在启动时加载，续期后重启生效。如果文件不存在、无法读取、不是 PEM、与私钥不匹配，或口令错误，服务会打印中英双语说明并以退出码 1 结束，不会回退到 HTTP。完整错误对照表见[配置](Configuration#native-https-startup-errors)。
+
+**启动错误查看位置：**
+
+- 前台终端：直接输出。
+- systemd：`journalctl -u flexvault -e`（替换为你的服务名）。
+- pm2：`pm2 logs flexvault`。
+- Windows：在 cmd 或 PowerShell 中运行 `start-selfhosted.bat`，或重定向输出：`start-selfhosted.bat > startup.log 2>&1`。直接双击时进程退出后窗口会关闭，报错可能来不及查看。
 
 **反向代理：** 在服务前部署 nginx、Caddy 或其他终止 TLS 的代理，并仅在该代理会覆盖 `X-Forwarded-*` 和 `X-Real-IP` 时设置 `TRUST_PROXY=1`。参见[反向代理与 HTTPS](Reverse-Proxy-and-HTTPS)。
 
@@ -203,5 +246,6 @@ TLS_KEY_PATH=/etc/flexvault/privkey.pem
 ### 排查
 
 - 服务因 `JWT_SECRET` 报错退出：密钥缺失、短于 32 个字符，或仍是文档占位值。
+- 服务因 TLS 报错退出：TLS 路径缺失、无法读取、不是 PEM、证书与私钥不匹配，或口令错误。参见[配置](Configuration#native-https-startup-errors)。
 - Web Vault 空白或注册失败：请通过 HTTPS 或 `localhost` 访问，不要用局域网 IP 走普通 HTTP。
 - 更多问题见[常见问题](FAQ)。

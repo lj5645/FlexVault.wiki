@@ -17,6 +17,7 @@ FlexVault is a Bitwarden-compatible, self-hosted password manager. It is a fork 
 | Learn how to use the vault and official clients | [Usage](Usage) |
 | Configure environment variables | [Configuration](Configuration) |
 | Put HTTPS and a reverse proxy in front | [Reverse Proxy and HTTPS](Reverse-Proxy-and-HTTPS) |
+| Serve HTTPS directly with a domain certificate | [Native HTTPS configuration](Configuration#native-https) |
 | Harden a deployment | [Security](Security) |
 | Understand the self-hosted runtime | [Architecture](Architecture) |
 | Build images or cut a release | [Build and Release](Build-and-Release) |
@@ -50,6 +51,7 @@ FlexVault 是一个 Bitwarden 兼容的自托管密码管理器，基于 [NodeWa
 | 了解密码库和官方客户端怎么用 | [使用方法](Usage) |
 | 配置环境变量 | [配置](Configuration) |
 | 配置 HTTPS 和反向代理 | [反向代理与 HTTPS](Reverse-Proxy-and-HTTPS) |
+| 用域名证书直接提供 HTTPS | [原生 HTTPS 配置](Configuration#native-https) |
 | 加固部署 | [安全](Security) |
 | 了解自托管运行时 | [架构](Architecture) |
 | 构建镜像或发布版本 | [构建与发布](Build-and-Release) |
