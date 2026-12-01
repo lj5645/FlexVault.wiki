@@ -53,7 +53,7 @@ docker run -d \
   registry.cn-guangzhou.aliyuncs.com/myskyts/flexvault:latest
 ```
 
-Open `https://abc.com:3000`. The container runs as UID/GID 1000, so the certificate and key must be readable by that user; Let's Encrypt's `privkey.pem` is usually root-only, so copy it to a protected directory readable by the container or adjust ownership. Native TLS uses TLS 1.2+ and supports encrypted keys through `TLS_KEY_PASSPHRASE`. Renewing certificates requires a container restart. The image health check tries HTTPS first and falls back to HTTP.
+Open `https://abc.com:3000`. The container runs as UID/GID 1000, so the certificate and key must be readable by that user; Let's Encrypt's `privkey.pem` is usually root-only, so copy it to a protected directory readable by the container or adjust ownership. Native TLS uses TLS 1.2+ and supports encrypted keys through `TLS_KEY_PASSPHRASE`. Renewing certificates requires a container restart. The image health check probes HTTPS when both TLS paths are set, and HTTP otherwise.
 
 ### Docker Compose
 
@@ -210,7 +210,7 @@ docker run -d \
   registry.cn-guangzhou.aliyuncs.com/myskyts/flexvault:latest
 ```
 
-访问 `https://abc.com:3000`。容器以 UID/GID 1000 运行，证书和私钥必须对该用户可读；Let's Encrypt 的 `privkey.pem` 通常是 root 专属，需要复制到容器可读的受保护目录或调整属主。原生 TLS 使用 TLS 1.2+，并支持通过 `TLS_KEY_PASSPHRASE` 提供加密私钥。证书续期后需要重启容器。镜像健康检查会先尝试 HTTPS，再回退 HTTP。
+访问 `https://abc.com:3000`。容器以 UID/GID 1000 运行，证书和私钥必须对该用户可读；Let's Encrypt 的 `privkey.pem` 通常是 root 专属，需要复制到容器可读的受保护目录或调整属主。原生 TLS 使用 TLS 1.2+，并支持通过 `TLS_KEY_PASSPHRASE` 提供加密私钥。证书续期后需要重启容器。镜像健康检查会在两个 TLS 路径都设置时探测 HTTPS，否则直接探测 HTTP。
 
 ### Docker Compose
 
