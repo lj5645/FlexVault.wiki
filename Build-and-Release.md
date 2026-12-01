@@ -83,7 +83,7 @@ Tags published before this scheme (`1.8.3`, `1.8.4`, `1.8.5`) remain available b
 
 ### Changelog and release notes
 
-- `RELEASE_NOTES.md` is the public, bilingual history of every release. It is tracked in git and published on GitHub.
+- `RELEASE_NOTES.md` is the public, bilingual history of every release. It is tracked in git and published on GitHub. The wiki [Update History](Update-History) page mirrors it.
 - `CHANGELOG.md` is the maintainer's detailed local log. It is git-ignored and intentionally not published; it records sync merges, commit-level details, verification commands, and known upstream issues.
 - Every user-visible change gets an entry in `RELEASE_NOTES.md`; every repository change also gets a dated entry in the local `CHANGELOG.md`.
 
@@ -180,7 +180,7 @@ docker run --rm -p 3000:3000 -e JWT_SECRET=$(openssl rand -hex 32) flexvault:loc
 
 ### 变更日志与发布说明
 
-- `RELEASE_NOTES.md` 是公开的中英双语发布历史，纳入 git 并发布到 GitHub。
+- `RELEASE_NOTES.md` 是公开的中英双语发布历史，纳入 git 并发布到 GitHub；Wiki 的[更新记录](Update-History)页面为其镜像。
 - `CHANGELOG.md` 是维护者本地的详细工作日志，已被 git 忽略、不对外发布，用于记录上游合并、提交级细节、验证命令和上游已知问题。
 - 每个用户可见变更都要写入 `RELEASE_NOTES.md`；每次仓库修改也要在本地 `CHANGELOG.md` 中记录日期与内容。
 

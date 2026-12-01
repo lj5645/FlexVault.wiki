@@ -17,7 +17,7 @@ This page describes FlexVault's security model, the protections built into the s
 3. **Configure `TRUST_PROXY` correctly.** Enable it only behind a proxy that overwrites `X-Forwarded-*` and `X-Real-IP`.
 4. **Keep legacy WebSocket tokens disabled.** Leave `ALLOW_LEGACY_WS_QUERY_TOKEN=0`; tokens in URLs can end up in logs.
 5. **Set a strong admin password and enable two-step login** with TOTP or a passkey.
-6. **Keep the image updated.** Pull new releases and read [Release Notes](Release-Notes) for security fixes.
+6. **Keep the image updated.** Pull new releases and read [Update History](Update-History) for security fixes.
 7. **Back up `data/` and `.env`** to a separate, access-controlled location, and test restores.
 8. **Restrict network access.** The API only needs to be reachable through the reverse proxy; the SQLite file and attachments do not need to be exposed.
 9. **Run the container with reduced privileges.** The bundled Compose file sets `no-new-privileges` and drops all capabilities; keep those flags if you write your own Compose file.
@@ -70,7 +70,7 @@ Please report security issues privately through GitHub's security advisory featu
 3. **正确配置 `TRUST_PROXY`。** 仅在代理解覆盖 `X-Forwarded-*` 和 `X-Real-IP` 时才启用。
 4. **保持旧版 WebSocket 令牌关闭。** 维持 `ALLOW_LEGACY_WS_QUERY_TOKEN=0`；URL 中的令牌可能进入日志。
 5. **设置强管理员密码并启用两步登录**，使用 TOTP 或通行密钥。
-6. **及时更新镜像。** 拉取新版本，并阅读[更新记录](Release-Notes)中的安全修复。
+6. **及时更新镜像。** 拉取新版本，并阅读[更新记录](Update-History)中的安全修复。
 7. **备份 `data/` 和 `.env`** 到独立的受控位置，并验证恢复流程。
 8. **限制网络访问。** API 只需通过反向代理可达；SQLite 文件和附件目录不需要对外暴露。
 9. **以最小权限运行容器。** 仓库自带的 Compose 文件已设置 `no-new-privileges` 并丢弃全部 capabilities；自定义 Compose 时请保留这些选项。
