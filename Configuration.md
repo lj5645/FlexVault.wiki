@@ -16,6 +16,7 @@ The variables below apply to the Node.js and Docker self-hosted modes. Cloudflar
 | `TRUST_PROXY` | No | `0` | `1` trusts `X-Forwarded-Proto`, `X-Forwarded-Host`, and `X-Real-IP`. Only enable behind a proxy you control |
 | `ALLOW_LEGACY_WS_QUERY_TOKEN` | No | `0` | Deprecated: accept access JWTs in the WebSocket query string |
 | `MAX_UPLOAD_BYTES` | No | `104857600` (100 MB) | Hard cap for one request body or attachment upload |
+| `BACKUP_ALLOW_PRIVATE_HOSTS` | No | `0` | `1` allows WebDAV/S3 backup destinations on private/LAN hosts; backup routes are admin-only |
 | `WEBAUTHN_RP_ID` | No | — | WebAuthn relying party ID (public hostname) |
 | `WEBAUTHN_RP_NAME` | No | `NodeWarden` | WebAuthn relying party display name |
 | `WEBAUTHN_ALLOWED_ORIGINS` | No | — | Comma-separated origins allowed for official-client WebAuthn |
@@ -44,6 +45,10 @@ Older clients passed the access JWT as `?access_token=` on the notifications Web
 
 Applies to request bodies and attachment uploads, including chunked uploads. Reverse proxies need a matching limit (for example nginx `client_max_body_size`). Raising it increases memory and disk pressure per request.
 
+### Remote backups
+
+The backup center uploads full-instance backups to WebDAV or S3-compatible storage, manually or on a schedule. By default, destinations cannot point at loopback or private addresses (SSRF protection). Set `BACKUP_ALLOW_PRIVATE_HOSTS=1` to back up to a LAN NAS; backup routes are administrator-only. For self-signed TLS on the backup server, use `NODE_EXTRA_CA_CERTS` instead of disabling certificate verification.
+
 ### WebAuthn
 
 Set these when the vault is published under a domain name:
@@ -67,6 +72,7 @@ HOST=0.0.0.0
 TRUST_PROXY=1
 ALLOW_LEGACY_WS_QUERY_TOKEN=0
 MAX_UPLOAD_BYTES=104857600
+# BACKUP_ALLOW_PRIVATE_HOSTS=0
 WEBAUTHN_RP_ID=vault.example.com
 WEBAUTHN_RP_NAME=FlexVault
 WEBAUTHN_ALLOWED_ORIGINS=https://vault.example.com
@@ -90,6 +96,7 @@ WEBAUTHN_ALLOWED_ORIGINS=https://vault.example.com
 | `TRUST_PROXY` | 否 | `0` | 设为 `1` 时信任 `X-Forwarded-Proto`、`X-Forwarded-Host` 和 `X-Real-IP`，仅限受控反向代理之后 |
 | `ALLOW_LEGACY_WS_QUERY_TOKEN` | 否 | `0` | 已弃用：允许 WebSocket 查询串携带 access JWT |
 | `MAX_UPLOAD_BYTES` | 否 | `104857600`（100 MB） | 单次请求体或附件上传硬上限 |
+| `BACKUP_ALLOW_PRIVATE_HOSTS` | 否 | `0` | 设为 `1` 允许备份到私有/局域网 WebDAV/S3 地址；备份接口仅管理员可用 |
 | `WEBAUTHN_RP_ID` | 否 | — | WebAuthn 依赖方 ID（公网域名） |
 | `WEBAUTHN_RP_NAME` | 否 | `NodeWarden` | WebAuthn 依赖方显示名称 |
 | `WEBAUTHN_ALLOWED_ORIGINS` | 否 | — | 允许官方客户端使用 WebAuthn 的来源，逗号分隔 |
@@ -118,6 +125,10 @@ WEBAUTHN_ALLOWED_ORIGINS=https://vault.example.com
 
 作用于请求体和附件上传，包括分块上传。反向代理需要配置匹配的上限（例如 nginx 的 `client_max_body_size`）。调高上限会增加单次请求的内存和磁盘压力。
 
+### 远程备份
+
+备份中心会把完整实例备份上传到 WebDAV 或 S3 兼容存储，支持手动和定时执行。默认情况下，备份目标不能指向回环或私有地址（SSRF 防护）。需要备份到局域网 NAS 时设置 `BACKUP_ALLOW_PRIVATE_HOSTS=1`；备份接口仅管理员可用。备份服务器使用自签证书时，请通过 `NODE_EXTRA_CA_CERTS` 信任证书，不要关闭校验。
+
 ### WebAuthn
 
 通过域名访问密码库时设置：
@@ -141,6 +152,7 @@ HOST=0.0.0.0
 TRUST_PROXY=1
 ALLOW_LEGACY_WS_QUERY_TOKEN=0
 MAX_UPLOAD_BYTES=104857600
+# BACKUP_ALLOW_PRIVATE_HOSTS=0
 WEBAUTHN_RP_ID=vault.example.com
 WEBAUTHN_RP_NAME=FlexVault
 WEBAUTHN_ALLOWED_ORIGINS=https://vault.example.com

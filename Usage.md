@@ -50,7 +50,7 @@ After changing the server URL, sign in again so the client syncs from your serve
 
 ### Backups
 
-- **Self-hosted:** back up the `data/` directory (SQLite database and attachments) together with `.env`.
+- **Self-hosted:** back up the `data/` directory (SQLite database and attachments) together with `.env`. The backup center can also upload full-instance backups to WebDAV or S3 on a schedule; set `BACKUP_ALLOW_PRIVATE_HOSTS=1` only when the destination is on your LAN.
 - **Cloudflare Workers:** back up the D1 database and R2/KV data.
 - **In-app:** configure a WebDAV or S3 destination and a schedule in the backup center, and test a restore.
 
@@ -120,7 +120,7 @@ See [Security](Security) for the full hardening checklist.
 
 ### 备份
 
-- **自托管：** 备份 `data/` 目录（SQLite 数据库和附件）以及 `.env`。
+- **自托管：** 备份 `data/` 目录（SQLite 数据库和附件）以及 `.env`。备份中心也可以按计划把完整实例备份上传到 WebDAV 或 S3；仅在备份目标是局域网地址时才设置 `BACKUP_ALLOW_PRIVATE_HOSTS=1`。
 - **Cloudflare Workers：** 备份 D1 数据库和 R2/KV 数据。
 - **应用内：** 在备份中心配置 WebDAV 或 S3 目标和计划，并验证一次恢复。
 

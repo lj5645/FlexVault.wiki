@@ -35,6 +35,7 @@ This page describes FlexVault's security model, the protections built into the s
 | Response headers | CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `X-Robots-Tag` on HTML |
 | Static files | Path traversal and sibling-prefix escapes are rejected with `403` |
 | Uploads | `MAX_UPLOAD_BYTES` cap applies to fixed-length and chunked bodies |
+| Remote backups | Admin-only; loopback/private destinations are blocked by default. `BACKUP_ALLOW_PRIVATE_HOSTS=1` opts in for LAN targets; use `NODE_EXTRA_CA_CERTS` for self-signed TLS |
 | WebSocket | One-time connection tickets; the hub accepts no messages before authentication; unauthenticated upgrades are closed |
 | Proxy headers | Untrusted `X-Forwarded-*`, `X-Real-IP`, and `cf-connecting-ip` are stripped when `TRUST_PROXY=0` |
 | Containers | Documented Compose file disables privilege escalation and drops capabilities |
@@ -88,6 +89,7 @@ Please report security issues privately through GitHub's security advisory featu
 | 响应头 | CSP、`X-Frame-Options: DENY`、`X-Content-Type-Options: nosniff`、`Referrer-Policy`，HTML 响应带 `X-Robots-Tag` |
 | 静态文件 | 路径穿越和同前缀兄弟目录逃逸返回 `403` |
 | 上传 | `MAX_UPLOAD_BYTES` 同时限制定长和分块请求体 |
+| 远程备份 | 仅管理员可用；默认阻止回环/私有地址。`BACKUP_ALLOW_PRIVATE_HOSTS=1` 才允许局域网目标；自签证书请用 `NODE_EXTRA_CA_CERTS` |
 | WebSocket | 一次性连接票据；认证前 hub 不接受任何消息；未认证升级会被关闭 |
 | 代理头 | `TRUST_PROXY=0` 时剥离不可信的 `X-Forwarded-*`、`X-Real-IP` 和 `cf-connecting-ip` |
 | 容器 | 文档中的 Compose 配置禁止提权并丢弃 capabilities |
