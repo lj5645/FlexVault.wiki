@@ -71,7 +71,6 @@ npm run deploy:kv
 | `HIDE_WEB_VAULT` | Worker variable | `1` serves the API only |
 | `WEBAUTHN_RP_ID` | Worker variable | Public hostname for passkeys |
 | `WEBAUTHN_ALLOWED_ORIGINS` | Worker variable | Comma-separated origins |
-| `ADMIN_EMAILS` | Worker variable | Optional administrator allowlist, depending on upstream configuration |
 
 Do not put `JWT_SECRET` in build variables: build variables are not available to the Worker at runtime.
 
@@ -178,7 +177,6 @@ npm run deploy:kv
 | `HIDE_WEB_VAULT` | Worker 变量 | `1` 表示仅提供 API |
 | `WEBAUTHN_RP_ID` | Worker 变量 | 通行密钥使用的公网域名 |
 | `WEBAUTHN_ALLOWED_ORIGINS` | Worker 变量 | 逗号分隔的允许来源 |
-| `ADMIN_EMAILS` | Worker 变量 | 可选的管理员邮箱白名单，具体以上游配置为准 |
 
 不要把 `JWT_SECRET` 放在构建变量中：构建变量在 Worker 运行时不可用。
 
