@@ -57,7 +57,7 @@ The image runs the same Node.js server as the source deployment and bundles the 
 | Input | Default | Values |
 |---|---|---|
 | `tag` | `latest`-style version chosen at dispatch | Image tag, for example `1.8.2.2` |
-| `target` | `aliyun` | `aliyun` or `ghcr` |
+| `target` | `both` | `both`, `aliyun`, or `ghcr` |
 
 The workflow builds `linux/amd64` and `linux/arm64` on native runners, merges them into one multi-architecture manifest, and runs a container smoke test (`verify-image`).
 
@@ -68,6 +68,8 @@ Published images:
 
 - `registry.cn-guangzhou.aliyuncs.com/myskyts/flexvault:<tag>`
 - `ghcr.io/lj5645/flexvault:<tag>`
+
+A workflow run publishes to one or both registries, depending on `target`. The default `both` publishes the same multi-arch image to Aliyun ACR and GHCR in one run; the image contents are identical.
 
 ### Version numbering
 
@@ -154,7 +156,7 @@ docker run --rm -p 3000:3000 -e JWT_SECRET=$(openssl rand -hex 32) flexvault:loc
 | 输入 | 默认值 | 可选值 |
 |---|---|---|
 | `tag` | 触发时指定 | 镜像标签，例如 `1.8.2.2` |
-| `target` | `aliyun` | `aliyun` 或 `ghcr` |
+| `target` | `both` | `both`、`aliyun` 或 `ghcr` |
 
 工作流在原生 runner 上分别构建 `linux/amd64` 和 `linux/arm64`，合并为多架构 manifest，并运行容器冒烟测试（`verify-image`）。
 
@@ -165,6 +167,8 @@ docker run --rm -p 3000:3000 -e JWT_SECRET=$(openssl rand -hex 32) flexvault:loc
 
 - `registry.cn-guangzhou.aliyuncs.com/myskyts/flexvault:<tag>`
 - `ghcr.io/lj5645/flexvault:<tag>`
+
+一次工作流运行可按 `target` 推送到一个或两个仓库。默认的 `both` 会在一次运行中把同一份多架构镜像同时发布到阿里云 ACR 和 GHCR，镜像内容完全一致。
 
 ### 版本号规则
 

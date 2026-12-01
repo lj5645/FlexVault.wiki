@@ -11,8 +11,9 @@ The Docker image runs the same Node.js server as the source deployment and bundl
 | Aliyun ACR | `docker pull registry.cn-guangzhou.aliyuncs.com/myskyts/flexvault:latest` |
 | Aliyun ACR (pinned) | `docker pull registry.cn-guangzhou.aliyuncs.com/myskyts/flexvault:1.8.2.2` |
 | GHCR | `docker pull ghcr.io/lj5645/flexvault:latest` |
+| GHCR (pinned) | `docker pull ghcr.io/lj5645/flexvault:1.8.2.2` |
 
-Tags follow `X.Y.Z.N`; see [Build and Release](Build-and-Release). `latest` tracks the newest release.
+Both registries are published by the same workflow (`.github/workflows/docker.yml`). Its `target` input accepts `both` (default), `aliyun`, or `ghcr`; the default publishes the same multi-arch image to both registries in one run. There is no separate GHCR workflow. Tags follow `X.Y.Z.N`; see [Build and Release](Build-and-Release). `latest` tracks the newest release.
 
 ### Run with `docker run`
 
@@ -148,8 +149,9 @@ Docker 镜像运行的是与源码部署相同的 Node.js 服务，并在 `/app/
 | 阿里云 ACR | `docker pull registry.cn-guangzhou.aliyuncs.com/myskyts/flexvault:latest` |
 | 阿里云 ACR（固定版本） | `docker pull registry.cn-guangzhou.aliyuncs.com/myskyts/flexvault:1.8.2.2` |
 | GHCR | `docker pull ghcr.io/lj5645/flexvault:latest` |
+| GHCR（固定版本） | `docker pull ghcr.io/lj5645/flexvault:1.8.2.2` |
 
-标签遵循 `X.Y.Z.N`，见[构建与发布](Build-and-Release)。`latest` 指向最新发布。
+两个仓库由同一个工作流（`.github/workflows/docker.yml`）发布。`target` 可选 `both`（默认）、`aliyun` 或 `ghcr`；默认的 `both` 会在一次运行中把同一份多架构镜像推送到两个仓库，不存在单独的 GHCR 工作流。标签遵循 `X.Y.Z.N`，见[构建与发布](Build-and-Release)。`latest` 指向最新发布。
 
 ### 使用 `docker run`
 
