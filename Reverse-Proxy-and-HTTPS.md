@@ -6,7 +6,7 @@
 
 The Web Vault performs all vault encryption in the browser with `crypto.subtle`. Browsers expose that API only in a secure context, which means HTTPS or `localhost`. Serving the vault over plain HTTP to another machine produces a broken UI or registration errors.
 
-Terminate TLS at a reverse proxy and forward to the FlexVault container or Node.js process.
+Terminate TLS at a reverse proxy and forward to the FlexVault container or Node.js process. FlexVault can also terminate TLS itself with `TLS_CERT_PATH` and `TLS_KEY_PATH` (see [Configuration](Configuration)); the rest of this page covers proxy termination.
 
 ### nginx
 
@@ -95,7 +95,7 @@ If the proxy limit is lower, uploads fail at the proxy before FlexVault sees the
 
 Web Vault 的所有密码库加密都在浏览器中通过 `crypto.subtle` 完成。浏览器只在安全上下文中提供该 API，即 HTTPS 或 `localhost`。通过普通 HTTP 从其他机器访问会导致界面异常或注册报错。
 
-请由反向代理终止 TLS，再转发到 FlexVault 容器或 Node.js 进程。
+请由反向代理终止 TLS，再转发到 FlexVault 容器或 Node.js 进程。FlexVault 也可以使用 `TLS_CERT_PATH` 和 `TLS_KEY_PATH` 自行终止 TLS（见[配置](Configuration)）；本页其余部分介绍反向代理方式。
 
 ### nginx
 

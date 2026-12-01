@@ -13,7 +13,7 @@ This page describes FlexVault's security model, the protections built into the s
 ### Hardening checklist
 
 1. **Use a unique `JWT_SECRET`.** Generate it with `openssl rand -hex 32`. The server rejects the documented placeholder values and secrets shorter than 32 characters.
-2. **Serve HTTPS only.** Put a reverse proxy in front and never expose the Node.js port directly to the internet.
+2. **Serve HTTPS only.** Use native TLS (`TLS_CERT_PATH`/`TLS_KEY_PATH`) or a reverse proxy, and never expose the Node.js HTTP port directly to the internet.
 3. **Configure `TRUST_PROXY` correctly.** Enable it only behind a proxy that overwrites `X-Forwarded-*` and `X-Real-IP`.
 4. **Keep legacy WebSocket tokens disabled.** Leave `ALLOW_LEGACY_WS_QUERY_TOKEN=0`; tokens in URLs can end up in logs.
 5. **Set a strong admin password and enable two-step login** with TOTP or a passkey.
@@ -32,6 +32,7 @@ This page describes FlexVault's security model, the protections built into the s
 | Registration | Write requests require a same-origin `Origin`/`Referer`; missing or cross-origin values return `403` |
 | CORS | Only same-origin requests receive credentialed CORS headers |
 | Transport | `Strict-Transport-Security` on HTTPS responses |
+| Native TLS | TLS 1.2+ with a configured certificate/key; private key permissions are checked at startup |
 | Response headers | CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `X-Robots-Tag` on HTML |
 | Static files | Path traversal and sibling-prefix escapes are rejected with `403` |
 | Uploads | `MAX_UPLOAD_BYTES` cap applies to fixed-length and chunked bodies |
@@ -67,7 +68,7 @@ Please report security issues privately through GitHub's security advisory featu
 ### 加固清单
 
 1. **使用唯一的 `JWT_SECRET`。** 用 `openssl rand -hex 32` 生成。服务端会拒绝文档中的占位值和短于 32 个字符的密钥。
-2. **只提供 HTTPS。** 在服务前放置反向代理，不要把 Node.js 端口直接暴露到公网。
+2. **只提供 HTTPS。** 使用原生 TLS（`TLS_CERT_PATH`/`TLS_KEY_PATH`）或反向代理，不要把 Node.js 的 HTTP 端口直接暴露到公网。
 3. **正确配置 `TRUST_PROXY`。** 仅在代理解覆盖 `X-Forwarded-*` 和 `X-Real-IP` 时才启用。
 4. **保持旧版 WebSocket 令牌关闭。** 维持 `ALLOW_LEGACY_WS_QUERY_TOKEN=0`；URL 中的令牌可能进入日志。
 5. **设置强管理员密码并启用两步登录**，使用 TOTP 或通行密钥。
@@ -86,6 +87,7 @@ Please report security issues privately through GitHub's security advisory featu
 | 注册 | 写请求要求同源 `Origin`/`Referer`；缺失或跨源返回 `403` |
 | CORS | 只有同源请求会获得带凭证的 CORS 头 |
 | 传输 | HTTPS 响应下发 `Strict-Transport-Security` |
+| 原生 TLS | 配置证书/私钥后使用 TLS 1.2+；启动时检查私钥权限 |
 | 响应头 | CSP、`X-Frame-Options: DENY`、`X-Content-Type-Options: nosniff`、`Referrer-Policy`，HTML 响应带 `X-Robots-Tag` |
 | 静态文件 | 路径穿越和同前缀兄弟目录逃逸返回 `403` |
 | 上传 | `MAX_UPLOAD_BYTES` 同时限制定长和分块请求体 |

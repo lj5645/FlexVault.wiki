@@ -36,6 +36,25 @@ Open `https://vault.example.com` (or `http://localhost:3000`) and create the fir
 
 Only enable `TRUST_PROXY=1` when a proxy you control overwrites the forwarding headers. See [Reverse Proxy and HTTPS](Reverse-Proxy-and-HTTPS).
 
+### Native HTTPS
+
+Mount the certificate directory read-only and point the server at the PEM files:
+
+```bash
+docker run -d \
+  --name flexvault \
+  -p 3000:3000 \
+  -e JWT_SECRET=$(openssl rand -hex 32) \
+  -e TLS_CERT_PATH=/certs/fullchain.pem \
+  -e TLS_KEY_PATH=/certs/privkey.pem \
+  -v /etc/letsencrypt/live/abc.com:/certs:ro \
+  -v nodewarden-data:/app/data \
+  --restart unless-stopped \
+  registry.cn-guangzhou.aliyuncs.com/myskyts/flexvault:latest
+```
+
+Open `https://abc.com:3000`. The container runs as UID/GID 1000, so the certificate and key must be readable by that user; Let's Encrypt's `privkey.pem` is usually root-only, so copy it to a protected directory readable by the container or adjust ownership. Native TLS uses TLS 1.2+ and supports encrypted keys through `TLS_KEY_PASSPHRASE`. Renewing certificates requires a container restart. The image health check tries HTTPS first and falls back to HTTP.
+
 ### Docker Compose
 
 The repository's `docker-compose.selfhosted.yml` builds the image locally. To use the published image instead, use:
@@ -173,6 +192,25 @@ docker run -d \
 打开 `https://vault.example.com`（或 `http://localhost:3000`）创建第一个账号。
 
 仅当受控反向代理会覆盖转发头时才启用 `TRUST_PROXY=1`。参见[反向代理与 HTTPS](Reverse-Proxy-and-HTTPS)。
+
+### 原生 HTTPS
+
+把证书目录以只读方式挂载，并把服务端指向 PEM 文件：
+
+```bash
+docker run -d \
+  --name flexvault \
+  -p 3000:3000 \
+  -e JWT_SECRET=$(openssl rand -hex 32) \
+  -e TLS_CERT_PATH=/certs/fullchain.pem \
+  -e TLS_KEY_PATH=/certs/privkey.pem \
+  -v /etc/letsencrypt/live/abc.com:/certs:ro \
+  -v nodewarden-data:/app/data \
+  --restart unless-stopped \
+  registry.cn-guangzhou.aliyuncs.com/myskyts/flexvault:latest
+```
+
+访问 `https://abc.com:3000`。容器以 UID/GID 1000 运行，证书和私钥必须对该用户可读；Let's Encrypt 的 `privkey.pem` 通常是 root 专属，需要复制到容器可读的受保护目录或调整属主。原生 TLS 使用 TLS 1.2+，并支持通过 `TLS_KEY_PASSPHRASE` 提供加密私钥。证书续期后需要重启容器。镜像健康检查会先尝试 HTTPS，再回退 HTTP。
 
 ### Docker Compose
 

@@ -73,7 +73,18 @@ On Windows, use NSSM or Task Scheduler. `pm2` works on both platforms. Make sure
 
 ### HTTPS
 
-Do not expose the Node.js HTTP port directly to the internet. Put nginx, Caddy, or another TLS-terminating proxy in front and set `TRUST_PROXY=1` only when that proxy overwrites `X-Forwarded-*` and `X-Real-IP`. See [Reverse Proxy and HTTPS](Reverse-Proxy-and-HTTPS).
+You can terminate TLS inside FlexVault or at a reverse proxy.
+
+**Native TLS (no proxy):**
+
+```ini
+TLS_CERT_PATH=/etc/flexvault/fullchain.pem
+TLS_KEY_PATH=/etc/flexvault/privkey.pem
+```
+
+Start the server and open `https://your-domain:3000`. The certificate file must contain the full chain, and the private key must be readable by the service user. Certificates are loaded at startup; renew and restart to apply them. See [Configuration](Configuration).
+
+**Reverse proxy:** put nginx, Caddy, or another TLS-terminating proxy in front and set `TRUST_PROXY=1` only when that proxy overwrites `X-Forwarded-*` and `X-Real-IP`. See [Reverse Proxy and HTTPS](Reverse-Proxy-and-HTTPS).
 
 ### Upgrade
 
@@ -166,7 +177,18 @@ Windows 可使用 NSSM 或任务计划程序；`pm2` 两个平台都适用。请
 
 ### HTTPS
 
-不要把 Node.js HTTP 端口直接暴露到公网。请在前面部署 nginx、Caddy 或其他终止 TLS 的代理，并仅在该代理会覆盖 `X-Forwarded-*` 和 `X-Real-IP` 时设置 `TRUST_PROXY=1`。参见[反向代理与 HTTPS](Reverse-Proxy-and-HTTPS)。
+可以在 FlexVault 内部终止 TLS，也可以交给反向代理。
+
+**原生 TLS（无需代理）：**
+
+```ini
+TLS_CERT_PATH=/etc/flexvault/fullchain.pem
+TLS_KEY_PATH=/etc/flexvault/privkey.pem
+```
+
+启动后访问 `https://你的域名:3000`。证书文件必须包含完整证书链，私钥需对服务用户可读。证书在启动时加载，续期后重启生效。参见[配置](Configuration)。
+
+**反向代理：** 在服务前部署 nginx、Caddy 或其他终止 TLS 的代理，并仅在该代理会覆盖 `X-Forwarded-*` 和 `X-Real-IP` 时设置 `TRUST_PROXY=1`。参见[反向代理与 HTTPS](Reverse-Proxy-and-HTTPS)。
 
 ### 升级
 
